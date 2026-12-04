@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { createTransport } from '../src/transport';
 import { targets } from './fixture-targets';
@@ -12,7 +13,7 @@ for (const t of targets()) {
   try {
     const body = t.kind === 'get' ? await transport.get(t.url) : await transport.post(t.url, t.body ?? '');
     await mkdir(dirname(file), { recursive: true });
-    await writeFile(file, body);
+    await writeFile(file + '.gz', gzipSync(body, { level: 9 }));
     console.log(`recorded ${t.method}/${t.name} (${body.length} bytes)`);
   } catch (e) {
     failed++;

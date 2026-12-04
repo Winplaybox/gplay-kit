@@ -68,3 +68,9 @@ export function applyMapping<T>(
   }
   return { value: out as T, warnings };
 }
+
+/** Find the `ds:N` root for a service-request id (robust against Google renumbering ds keys). */
+export function serviceRoot(ex: ExtractResult, id: string): unknown {
+  const key = Object.keys(ex.serviceRequests).find((k) => ex.serviceRequests[k]?.id === id);
+  return key ? ex.data[key] : undefined;
+}

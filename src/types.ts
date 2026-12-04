@@ -36,3 +36,38 @@ export interface AppDetails {
   /** Non-empty only with `strict: false` when some optional/required fields could not be read. */
   warnings?: string[];
 }
+
+export interface AppSummary {
+  appId: string;
+  url: string;
+  title: string;
+  summary?: string;
+  developer?: string;
+  icon: string;
+  score?: number;
+  scoreText?: string;
+  installs?: string;
+  price?: number;
+  free?: boolean;
+  currency?: string;
+  priceText?: string;
+}
+
+export interface Permission {
+  permission: string;
+  type: string;
+}
+
+export interface Review {
+  id: string;
+  userName: string;
+  userImage?: string;
+  score: number;
+  text?: string;
+  /** Epoch milliseconds. */
+  date?: number;
+  thumbsUp?: number;
+  version?: string;
+  replyText?: string;
+  replyDate?: number;
+}

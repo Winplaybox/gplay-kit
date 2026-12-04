@@ -1,0 +1,76 @@
+{
+  "name": "gplay-kit",
+  "version": "0.1.0",
+  "description": "Typed, self-healing Google Play scraper: app details, search, lists, reviews and more. Zero runtime dependencies.",
+  "license": "MIT",
+  "author": "WinPlayBox",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "bin": {
+    "gplay-kit": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": false,
+  "keywords": [
+    "google-play",
+    "play-store",
+    "scraper",
+    "android",
+    "aso",
+    "app-store-data",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Winplaybox/gplay-kit.git"
+  },
+  "homepage": "https://github.com/Winplaybox/gplay-kit#readme",
+  "bugs": {
+    "url": "https://github.com/Winplaybox/gplay-kit/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run --exclude test/live/**",
+    "test:live": "vitest run test/live",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "fixtures:refresh": "tsx scripts/record-fixtures.ts",
+    "canary": "tsx scripts/canary.ts"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,3 +1,4 @@
+import { GplayError } from '../errors';
 import { iterate } from '../iterate';
 import { callRpc } from '../rpc';
 import { walk } from '../mapping';
@@ -48,7 +49,7 @@ export async function reviewsWith(t: Transport, o: ReviewsOptions): Promise<Revi
   const appId = need(o?.appId, 'appId');
   const sortKey = o.sort ?? 'newest';
   const sort = SORT[sortKey];
-  if (!sort) throw new Error(`unknown sort "${sortKey}"`);
+  if (!sort) throw new GplayError(`unknown sort "${sortKey}" (use newest, rating or helpfulness)`, 'BAD_INPUT');
   const args = [
     null,
     [2, sort, [o.num ?? 100, null, o.nextPaginationToken ?? null], null, [null, null, null, null, null, null, null, null, 2]],

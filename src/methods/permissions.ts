@@ -1,5 +1,5 @@
 import { extractScriptData } from '../extract';
-import { serviceRoot, walk } from '../mapping';
+import { fromService } from '../mapping';
 import { createTransport, type Transport } from '../transport';
 import type { Permission } from '../types';
 import { need, locale, PLAY, type BaseOptions } from './shared';
@@ -13,7 +13,7 @@ export interface PermissionsOptions extends BaseOptions {
 export async function permissionsWith(t: Transport, o: PermissionsOptions): Promise<Permission[] | string[]> {
   const html = await t.get(`${PLAY}/store/apps/details?${new URLSearchParams({ id: need(o?.appId, 'appId'), ...locale(o) })}`);
   const ex = extractScriptData(html);
-  const groups = walk(serviceRoot(ex, 'Ws7gDc'), [1, 2, 74, 2, 0]);
+  const groups = fromService(ex, 'Ws7gDc', [1, 2, 74, 2, 0]);
   const out: Permission[] = [];
   if (Array.isArray(groups)) {
     for (const g of groups as unknown[][]) {

@@ -21,7 +21,7 @@
     }
   },
   "bin": {
-    "gplay-kit": "./dist/cli.js"
+    "gplay-kit": "./dist/bin.js"
   },
   "files": [
     "dist",

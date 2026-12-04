@@ -25,9 +25,13 @@ export function walk(root: unknown, path: Path): unknown {
 
 function resolve(spec: FieldSpec, ex: ExtractResult): { value: unknown; fullPath: Path } {
   if (spec.service) {
-    const root = Object.keys(ex.serviceRequests).find((k) => ex.serviceRequests[k]?.id === spec.service);
-    const fullPath: Path = root ? [root, ...spec.path] : spec.path;
-    return { value: root ? walk(ex.data, fullPath) : undefined, fullPath };
+    const roots = serviceRoots(ex, spec.service);
+    for (const root of roots) {
+      const fullPath: Path = [root, ...spec.path];
+      const value = walk(ex.data, fullPath);
+      if (value !== undefined && value !== null) return { value, fullPath };
+    }
+    return { value: undefined, fullPath: [roots[0] ?? `service:${spec.service}`, ...spec.path] };
   }
   return { value: walk(ex.data, spec.path), fullPath: spec.path };
 }
@@ -69,8 +73,16 @@ export function applyMapping<T>(
   return { value: out as T, warnings };
 }
 
-/** Find the `ds:N` root for a service-request id (robust against Google renumbering ds keys). */
-export function serviceRoot(ex: ExtractResult, id: string): unknown {
-  const key = Object.keys(ex.serviceRequests).find((k) => ex.serviceRequests[k]?.id === id);
-  return key ? ex.data[key] : undefined;
+/** All `ds:N` keys whose service-request id matches (ids can repeat on one page). */
+export function serviceRoots(ex: ExtractResult, id: string): string[] {
+  return Object.keys(ex.serviceRequests).filter((k) => ex.serviceRequests[k]?.id === id);
+}
+
+/** First non-empty value at `path` under any root with this service id; robust against ds renumbering. */
+export function fromService(ex: ExtractResult, id: string, path: Path): unknown {
+  for (const root of serviceRoots(ex, id)) {
+    const v = walk(ex.data[root], path);
+    if (v !== undefined && v !== null) return v;
+  }
+  return undefined;
 }

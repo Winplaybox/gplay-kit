@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { search, list, developer, similar, permissions, categories } from '../src/index';
 import { fakeFetch, fixture } from './helpers';
+import { summariesFrom } from '../src/methods/shared';
+import { ParseError } from '../src/errors';
 
 const appPage = () => fixture('app/translate-en-us.html');
 
@@ -84,5 +86,31 @@ describe('categories()', () => {
     expect(r).toContain('GAME_ACTION');
     expect(r.length).toBeGreaterThan(40);
     expect(r.every((c) => /^[A-Z_]+$/.test(c))).toBe(true);
+  });
+});
+
+describe('robustness', () => {
+  it('list() default uses the apps home page', async () => {
+    const r = await list({ fetch: fakeFetch([['store/apps?', fixture('categories/home.html')]]) });
+    expect(r.length).toBeGreaterThan(5);
+  });
+  const good = () => {
+    const c: unknown[] = [];
+    c[0] = ['a.b', 7];
+    c[1] = [null, 2, null, [null, null, 'https://img/x']];
+    c[3] = 'Title';
+    return c;
+  };
+  const ex = (items: unknown[]) => ({ data: { 'ds:1': items }, serviceRequests: { 'ds:1': { id: 'X' } } });
+
+  it('skips one odd entry but keeps the rest', () => {
+    const r = summariesFrom(ex([good(), [null, null, null, 'no id or icon'], good()]), 'X', [], { strict: true });
+    expect(r).toHaveLength(2);
+  });
+  it('throws ParseError when nothing parses (strict)', () => {
+    expect(() => summariesFrom(ex([[null], [null]]), 'X', [], { strict: true })).toThrow(ParseError);
+  });
+  it('returns [] when nothing parses (non-strict)', () => {
+    expect(summariesFrom(ex([[null]]), 'X', [], { strict: false })).toEqual([]);
   });
 });

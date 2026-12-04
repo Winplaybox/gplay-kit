@@ -61,6 +61,3 @@ export async function run(argv: string[], out: (s: string) => void = console.log
     return 1;
   }
 }
-
-const isMain = typeof process !== 'undefined' && process.argv[1] && /cli\.(js|cjs|mjs|ts)$/.test(process.argv[1]);
-if (isMain) run(process.argv.slice(2)).then((c) => process.exit(c));

@@ -33,7 +33,7 @@ for await (const r of reviews.iterate({ appId: a.appId, sort: 'newest', limit: 5
 | Method | Returns |
 |---|---|
 | `app({ appId })` | Full app details |
-| `search({ term, num?, price? })` | App summaries (first page, about 20) |
+| `search({ term, num? })` | App summaries (first page, about 20) |
 | `suggest({ term, num? })` | Search suggestions |
 | `reviews({ appId, sort?, num?, nextPaginationToken? })` | `{ data, nextPaginationToken }`; `reviews.iterate()` streams pages |
 | `developer({ devId })` | Apps by a developer (numeric id from `app().developerId`) |
@@ -94,6 +94,7 @@ npx gplay-kit reviews com.whatsapp
 ## Limitations
 
 - `search` and `list` return the first page (about 20 apps). A featured sponsored card at the top of search is skipped.
+- `similar` returns the first recommendation cluster Google shows on the app page.
 - `list` returns the popular apps of a category page; chart collections (top free, top paid) are not supported yet.
 - Google no longer includes `version`, `size`, `androidVersion`, `released`, `offersIAP`, `adSupported` on the app page, so they are omitted.
 - This is an unofficial scraper. Respect Google's terms and keep your request rate polite.

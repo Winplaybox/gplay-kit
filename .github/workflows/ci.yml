@@ -18,12 +18,15 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix: { node: [18, 20, 22] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '${{ matrix.node }}' }
-      - run: npm ci
       - uses: actions/download-artifact@v4
         with: { name: dist, path: dist }
-      - run: npm test
+      # Dev tooling (vitest) needs Node >= 20; Node 18 checks the built package with plain node.
+      - run: node scripts/smoke.mjs
+      - if: matrix.node != 18
+        run: npm ci && npm test

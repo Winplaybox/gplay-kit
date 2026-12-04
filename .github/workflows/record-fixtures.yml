@@ -12,9 +12,11 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
       - run: npm run fixtures:refresh
-      - uses: peter-evans/create-pull-request@v6
-        with:
-          branch: fixtures/refresh
-          title: 'test: refresh recorded Google Play fixtures'
-          commit-message: 'test: refresh recorded fixtures'
-          body: 'Recorded by the record-fixtures workflow. Review diffs, then fix mappings if tests fail.'
+      - name: Push recorded fixtures to a branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B fixtures/refresh
+          git add test/fixtures
+          git commit -m "test: refresh recorded fixtures" || echo "no changes"
+          git push -f origin fixtures/refresh

@@ -65,6 +65,5 @@ export function targets(): Target[] {
   t.push({ method: 'reviews', name: 'translate-rating-p1', ext: 'json', kind: 'rpc', url: '', run: (tr) => post(tr, 'oCPfdb', revArgs(3, 5, null)) });
   t.push({ method: 'reviews', name: 'translate-helpful-p1', ext: 'json', kind: 'rpc', url: '', run: (tr) => post(tr, 'oCPfdb', revArgs(1, 5, null)) });
   t.push({ method: 'suggest', name: 'panda', ext: 'json', kind: 'rpc', url: '', run: (tr) => post(tr, 'IJ4APc', [[null, ['panda'], [10], [2], 4]]) });
-  t.push({ method: 'suggest', name: 'panda-alt', ext: 'json', kind: 'rpc', url: '', run: (tr) => post(tr, 'IJ4APc', [[null, ['panda'], [10], [2], 4]]) });
   return t;
 }

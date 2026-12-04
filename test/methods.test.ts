@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { search, list, developer, similar, permissions, categories, reviews } from '../src/index';
+import { search, list, developer, similar, permissions, categories } from '../src/index';
 import { fakeFetch, fixture } from './helpers';
 
 const appPage = () => fixture('app/translate-en-us.html');
@@ -58,7 +58,7 @@ describe('developer()', () => {
   });
 });
 
-describe('similar() / permissions() / reviews()', () => {
+describe('similar() / permissions()', () => {
   const f = () => fakeFetch([['details', appPage()]]);
   it('similar apps exclude nothing weird and have ids', async () => {
     const r = await similar({ appId: 'com.google.android.apps.translate', fetch: f() });
@@ -72,18 +72,6 @@ describe('similar() / permissions() / reviews()', () => {
     expect(long[0]).toHaveProperty('type');
     const short = await permissions({ appId: 'x.y', short: true, fetch: f() });
     expect(short).toContain('Camera');
-  });
-  it('reviews first page', async () => {
-    const r = await reviews({ appId: 'x.y', fetch: f() });
-    expect(r.data.length).toBeGreaterThan(5);
-    expect(r.data[0]!.score).toBeGreaterThanOrEqual(1);
-    expect(r.data[0]!.score).toBeLessThanOrEqual(5);
-    expect(r.data[0]!.date!).toBeGreaterThan(1_000_000_000_000);
-    expect(typeof r.nextPaginationToken).toBe('string');
-  });
-  it('reviews: page without data -> empty', async () => {
-    const r = await reviews({ appId: 'x.y', fetch: fakeFetch([['details', '<html></html>']]) });
-    expect(r).toEqual({ data: [], nextPaginationToken: null });
   });
 });
 

@@ -1,7 +1,21 @@
 name: CI
 on: [push, pull_request]
 jobs:
+  build:
+    # Build tooling (tsup) needs Node >= 20; the published library still supports Node 18.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist }
   test:
+    needs: build
     runs-on: ubuntu-latest
     strategy:
       matrix: { node: [18, 20, 22] }
@@ -10,7 +24,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '${{ matrix.node }}' }
       - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run build
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
       - run: npm test

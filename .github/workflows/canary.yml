@@ -1,0 +1,31 @@
+name: Canary
+on:
+  schedule: [{ cron: '17 5 * * *' }]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - id: run
+        run: |
+          set +e
+          npm run canary > canary.log 2>&1
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat canary.log
+      - if: steps.run.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Canary: Google Play drift"
+          body="$(tail -n 60 canary.log)"
+          n="$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number')"
+          if [ -n "$n" ]; then gh issue comment "$n" --body "Still failing on $(date -u +%F):"$'\n\n'"$body"
+          else gh issue create --title "$title" --label bug --body "Daily canary failed:"$'\n\n'"$body"; fi
+          exit 1

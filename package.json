@@ -1,6 +1,6 @@
 {
   "name": "gplay-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Typed, self-healing Google Play scraper: app details, search, lists, reviews and more. Zero runtime dependencies.",
   "license": "MIT",
   "author": "WinPlayBox",
